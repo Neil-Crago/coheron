@@ -1,21 +1,21 @@
-# Semantics in Coheron
+# Semantic API notes
 
-Coheron is not merely a control system—it is a semantic organism. Every trait, type, and propagation law encodes meaning. This document explores the philosophical underpinnings of its architecture.
+Coheron's numerical models have explicit mathematical definitions:
 
-## Resonance as Organizing Principle
-Resonance is not just a signal—it is the medium through which law, belief, and agency interact. It propagates across domains, modulates control, and reveals coherence.
+- Gaussian fusion uses inverse-variance precision weighting.
+- Kalman prediction uses a constant-velocity model.
+- Polynomial updates use the residual between an observation and the predicted polynomial output.
+- Dirichlet probabilities are normalized concentration parameters.
 
-## Law-Aware Architecture
-Control laws are not arbitrary—they emerge from semantic gradients and probabilistic belief. Coheron treats laws as first-class citizens, shaped by meaning and constrained by coherence.
+The semantic-control API is deliberately less prescriptive. `SemanticState` and `ControlLaw` are
+bounded summaries intended to support experimentation. In particular:
 
-## Entanglement and Domain Permeability
-Biological, quantum, and linguistic domains are not isolated. EntangleMap encodes their permeability, allowing semantic influence to flow across boundaries.
+- Coherence is derived from a logistic transform of average model entropy.
+- Phase is an increasing angle in radians, derived from the engine step count.
+- Torque and alignment are application-level scalar signals.
 
-## Measurement and Recoherence
-Observation is not passive—it reshapes belief. CoherencePulse models the moment when semantic alignment shifts, triggering a new phase of resonance.
+These values do not establish semantic correctness, physical control stability, or convergence.
+Applications should treat them as experimental features and define their own safety constraints.
 
-## Post-Fractal Geometry
-FractalGraph transcends geometric artifacts. It encodes semantic agency, sparsity transitions, and dimensional attractors.
-
-## Living Systems
-Coheron is designed to evolve. Its traits are modular, its beliefs recursive, and its control laws adaptive. It invites philosophical critique and collaborative refinement.
+Terms such as resonance and coherence describe this experimental layer. They do not imply quantum,
+cognitive, or biological behavior.

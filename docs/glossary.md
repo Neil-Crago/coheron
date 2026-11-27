@@ -1,28 +1,31 @@
 # Glossary
 
-### Resonance
-A measure of semantic alignment and influence propagation. Analogous to amplitude in physics, but encoded with meaning.
+## Belief
 
-### Coherence
-The degree to which semantic structures align lawfully. High coherence implies low entropy and stable control laws.
+A parameterized representation of uncertainty, such as a Gaussian or Dirichlet distribution.
 
-### Entanglement
-Cross-domain semantic coupling. Can be biological, quantum, linguistic, or conceptual.
+## Observation
 
-### BeliefTensor
-A trait representing probabilistic belief over latent semantic states. Supports update, entropy, and observation.
+New model input combined with a belief by `update`.
 
-### ControlLaw
-A synthesized directive derived from belief and resonance. Encodes semantic torque and alignment.
+## Posterior
 
-### SemanticEngine
-The orchestrator of Coheron. Evolves belief, computes resonance, synthesizes control, and propagates meaning.
+The belief produced after an update or fusion operation.
 
-### CoherencePulse
-A semantic heartbeat. Triggers when alignment shifts or entropy exceeds thresholds.
+## Fusion
 
-### FusionStrategy
-A modular interface for combining multiple belief models into a unified posterior.
+Combining compatible beliefs into one posterior. Gaussian fusion uses inverse-variance weighting.
 
-### FractalGraph
-A post-Euclidean structure for propagating semantic influence. May encode sparsity, attractors, and dimensional transitions.
+## Entropy
+
+A scalar uncertainty summary. Coheron currently exposes differential entropy for Gaussian models
+and Shannon entropy for categorical distributions.
+
+## Coherence
+
+An experimental bounded signal derived from average entropy. It is not a statistical guarantee.
+
+## Semantic engine
+
+An orchestrator that owns compatible beliefs, applies a fusion strategy, and reports experimental
+coherence, phase, and control summaries.

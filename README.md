@@ -3,48 +3,96 @@
 [![Crates.io](https://img.shields.io/crates/v/coheron.svg?style=flat-square)](https://crates.io/crates/coheron)
 [![Docs.rs](https://img.shields.io/docsrs/coheron?style=flat-square)](https://docs.rs/coheron)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](https://opensource.org/licenses/MIT)
-[![CI](https://github.com/neil-crago/coheron/actions/workflows/rust.yml/badge.svg)](https://github.com/neil-crago/coheron/actions/workflows/rust.yml)
+[![CI](https://github.com/Neil-Crago/coheron/actions/workflows/rust.yml/badge.svg)](https://github.com/Neil-Crago/coheron/actions/workflows/rust.yml)
 
-A small Rust library for belief representations, probabilistic fusion, and semantic control primitives.
+Coheron is a small Rust library for validated belief updates and uncertainty fusion. It is intended
+for applications that need explicit, lightweight numeric models without a full probabilistic
+programming framework.
 
-## What is in here
+## Included models
 
-The core crate currently focuses on a few concrete, testable building blocks:
+- `GaussianBelief`: scalar Bayesian updates, simulated observations, and inverse-variance fusion.
+- `KalmanBelief`: a constant-velocity position/velocity filter with prediction and measurement
+  updates.
+- `PolynomialBelief`: polynomial evaluation and online least-squares updates.
+- `DirichletBelief`: categorical probabilities, observations, and concentration updates.
+- `SemanticBelief` and `SemanticEngine`: experimental application-level semantic-control
+  primitives.
 
-- `GaussianBelief` for scalar Gaussian estimates with drift and variance updates
-- `KalmanBelief` for a lightweight 1D state-space model
-- `PolynomialBelief` for simple polynomial approximation
-- `DirichletBelief` for categorical concentration parameters
-- `BeliefFusion` and `FusionStrategy` for fusing multiple beliefs into a single posterior
-- `SemanticState` and `ControlLaw` for simple control-oriented state values
+All constructors and operations that accept data return a structured `CoheronError` for invalid
+values. Public fields remain available for `0.2`, but operations validate them before using them.
 
-This is intentionally a small, low-friction toolkit rather than a complete semantic engine framework.
-
-## Current status
-
-The library still builds on modern Rust, and the core belief/fusion APIs are covered by regression tests. The project had drifted toward aspirational architecture language, but the actual implementation is simpler and more practical than the original README suggested.
-
-## Example usage
+## Quick start
 
 ```rust
-use coheron::beliefs::GaussianBelief;
-use coheron::fusion::{BeliefFusion, GaussianFusion};
+use coheron::{GaussianBelief, GaussianFusion};
 
-let beliefs = vec![
-    GaussianBelief { mean: 0.0, variance: 1.0, drift: 0.0 },
-    GaussianBelief { mean: 2.0, variance: 0.25, drift: 0.0 },
-];
+fn main() -> coheron::Result<()> {
+    let sensors = [
+        GaussianBelief::new(0.0, 1.0, 0.0)?,
+        GaussianBelief::new(2.0, 0.25, 0.0)?,
+    ];
 
-let fused = GaussianFusion::fuse(&beliefs);
-println!("mean = {}, variance = {}", fused.mean, fused.variance);
+    let fused = GaussianFusion::fuse(&sensors)?;
+    assert!((fused.mean - 1.6).abs() < 1e-12);
+    assert!((fused.variance - 0.2).abs() < 1e-12);
+    Ok(())
+}
 ```
 
-## Modernization notes
+## Sequential Gaussian update
 
-- The library is kept intentionally compact and dependency-light.
-- The stale example crates under `examples/` were not part of the active crate surface and still reference older external assumptions.
-- The core library is now validated with real tests instead of relying on the build alone.
+```rust
+use coheron::{BeliefTensor, GaussianBelief, Observation};
 
-## Author
+fn main() -> coheron::Result<()> {
+    let mut belief = GaussianBelief::new(20.0, 4.0, 0.0)?;
+    belief.update(&Observation {
+        signal: 21.5,
+        noise: 1.0,
+    })?;
+    println!("mean={:.3}, variance={:.3}", belief.mean, belief.variance);
+    Ok(())
+}
+```
 
-Neil Crago
+The root `examples/` directory contains complete Gaussian fusion, Kalman tracking, and categorical
+belief programs:
+
+```text
+cargo run --example gaussian_fusion
+cargo run --example kalman_tracking
+cargo run --example categorical_belief
+```
+
+## API guarantees
+
+- Inputs must be finite.
+- Variances, standard deviations, and Dirichlet concentrations must be positive.
+- Fusion requires at least one belief and compatible model dimensions.
+- Invalid category observations return an error rather than panicking.
+- Random observations can be generated with an application-provided RNG.
+- Control and coherence values are bounded scalar summaries, not proof of semantic correctness.
+
+## Status
+
+Version 0.2 prioritizes mathematical clarity, failure behavior, tests, and downstream usability.
+The `SemanticBelief`/`SemanticEngine` area remains experimental; the numerical belief models are the
+primary production-oriented surface.
+
+See [the semantic notes](docs/semantics.md) for the distinction between numerical behavior and the
+research-oriented vocabulary.
+
+### Migrating from 0.1
+
+Version 0.2 intentionally makes invalid input explicit:
+
+- `observe`, `prior`, `update`, `mean`, and `entropy` return `Result`.
+- `SemanticEngine::new`, `step`, `push`, and `step_with_control` return `Result`.
+- Fusion uses `FusionStrategy` and returns `Result`.
+- `GaussianFusion::fuse` replaces the former `BeliefFusion<GaussianBelief>` associated call.
+- `EntropyWeightedFusion` is deprecated because its behavior is inverse-variance fusion.
+
+## License
+
+Licensed under either the MIT License or the Apache License 2.0.
